@@ -120,7 +120,7 @@
 
 <div id="done" class="result" style="border-color:var(--accent2)">
   <h2 tabindex="-1" id="doneh">סיימת, הכול נשמר</h2>
-  <p>אין מה לשלוח. התשובות מחכות לך <strong>במכשיר הזה ובדפדפן הזה</strong>.</p>
+  <p id="sent" aria-live="polite"></p>
   <div class="gap" id="mine"></div>
   <p style="margin-top:1em"><strong>בסוף היום</strong> פותחים כאן שוב את אותו קישור, וממשיכים מכאן:</p>
   <a class="cta" id="next" href="closing.html">ממשיכים לשאלון הסיום ←</a>
@@ -128,13 +128,13 @@
 </div>
 
 <div class="banner">
-  <p><strong>עוצרים רגע לחשוב, לפני שבונים.</strong> אין תשובות נכונות ואין ציון. התשובות נשמרות רק במכשיר שלך, ובסוף היום נחזור אליהן.</p>
+  <p><strong>עוצרים רגע לחשוב, לפני שבונים.</strong> אין תשובות נכונות ואין ציון. התשובות מגיעות לעמיר, לצורך הסדנה, ובסוף היום נחזור אליהן. חלק 1 נשאר רק אצלך.</p>
   <p style="margin-top:.5em">כדאי למלא <strong>במחשב הנייד</strong> שאיתו עובדים היום: שאלון הסיום ימשיך מכאן לבד.</p>
 </div>
 
-<p class="sub" id="again">כבר מילאת היום? התשובות מחכות לך במכשיר ובדפדפן שבהם מילאת. פותחים שם את אותו קישור.</p>
+<p class="sub" id="again">כבר מילאת היום? <a href="closing.html" style="color:var(--accent);font-weight:700">ממשיכים לשאלון הסיום</a>.</p>
 
-<div class="idrow"><label>שם<input id="name" autocomplete="name"></label></div>
+<div class="idrow"><label>שם פרטי ושם משפחה<input id="name" autocomplete="name"></label></div>
 
 <section class="q">
   <h2>1 · מתי את/ה במיטבך <span class="time">· 4 דקות, כולל שיתוף בזוגות</span></h2>
@@ -179,7 +179,7 @@
 <p id="saved" class="sub" aria-live="polite"></p>
 <button class="big" id="fin" type="button">סיימתי</button>
 <p id="finmsg" class="miss" aria-live="polite"></p>
-<details class="alt"><summary>עוברים למחשב אחר, או מתחילים מחדש?</summary><button class="ghost" id="dl" type="button">הורדת התשובות שלי</button> <button class="ghost" id="clear" type="button">מחיקה והתחלה מחדש</button></details>
+<details class="alt"><summary>להתחיל מחדש?</summary><button class="ghost" id="clear" type="button">מחיקה והתחלה מחדש</button></details>
 <p id="clearmsg" class="miss"></p>
 
 <script>
@@ -294,7 +294,7 @@ function collect(){
 }
 function save(){
   try{localStorage.setItem(STORE,JSON.stringify(collect()));$('saved').textContent='נשמר במכשיר הזה.';}
-  catch(e){$('saved').textContent='הדפדפן לא מאפשר שמירה. כדאי להוריד עותק בסוף.';}
+  catch(e){$('saved').textContent='הדפדפן הזה לא מאפשר שמירה. כדאי לפתוח את הקישור בדפדפן רגיל.';}
 }
 function load(){
   let d;try{d=JSON.parse(localStorage.getItem(STORE)||'null');}catch(e){}
@@ -303,6 +303,40 @@ function load(){
   $('flow_when').value=d.flow_open?.when||'';$('flow_break').value=d.flow_open?.breaks||'';
   WHEEL.forEach(([t],n)=>[['whn',d.wheel_now],['whw',d.wheel_want]].forEach(([p,o])=>{const e=$(p+n+'_'+o?.[t]);if(e)e.checked=true;}));
   $('role_example').value=d.about?.role_example||'';ROLES.forEach(([k],i)=>{$('r_'+i).checked=k===d.role_chosen;});Object.entries(d.strength_answers||{}).forEach(([k,v])=>{const e=$(k+'_'+v);if(e)e.checked=true;});
+}
+
+// answers go to a form in the workshop folder. Unsent answers wait on this device and go out when the network is back
+const DATA_FORM='https://docs.google.com/forms/d/e/1FAIpQLSd8nrNrc1YGBwzZ90WUHcbyyzN9METTqSOQZothtXZN4-WoEQ/', OUT='retreat-faculty-outbox', WHO='retreat-faculty-who';
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const whoId=()=>{let w=LS.get(WHO);if(!w){w=Math.random().toString(36).slice(2,10);LS.set(WHO,w);}return w;};
+let sending=false;
+async function flush(){
+  if(sending) return; sending=true;
+  for(let q;(q=LS.get(OUT)||[]).length;){
+    try{ await fetch(DATA_FORM+'formResponse',{method:'POST',mode:'no-cors',body:new URLSearchParams(q[0].body)}); }catch(e){ break; }
+    LS.set(OUT,(LS.get(OUT)||[]).filter(x=>x.body!==q[0].body));
+  }
+  sending=false; showSent();
+}
+function queue(stage,r){
+  const body=new URLSearchParams({'entry.336573033':stage,'entry.1867244064':r.name,'entry.308704961':r.strength||'','entry.1634680052':r.build||'','entry.48857928':r.summary||'','entry.2001331066':JSON.stringify(r.data)}).toString();
+  if(LS.get('retreat-faculty-sent-'+stage)!==body){   // pressing again without a change sends nothing
+    LS.set('retreat-faculty-sent-'+stage,body);
+    LS.set(OUT,[...(LS.get(OUT)||[]).filter(x=>x.stage!==stage),{stage,body}]);
+  }
+  showSent(); flush();
+}
+function showSent(){
+  const e=document.getElementById('sent'), wait=(LS.get(OUT)||[]).length;
+  e.textContent=wait?'אין כרגע חיבור לאינטרנט. התשובות שמורות, ויישלחו לבד כשהחיבור יחזור והדף פתוח.':'התשובות הגיעו לעמיר.';
+}
+addEventListener('online',flush); setInterval(()=>{if((LS.get(OUT)||[]).length)flush();},15000);
+function send(){
+  const {flow_open,...data}=collect(), lab=k=>ROLES.find(r=>r[0]===k)?.[1]||'';   // part 1 never leaves the device
+  const pcts=o=>WHEEL.map(w=>w[1]+' '+o[w[0]]+'%').join(', ');
+  queue('בוקר',{name:data.name,strength:lab(data.role_primary),build:data.about.idea,data:{...data,who:whoId()},
+    summary:['חושב/ת היום: '+pcts(data.wheel_now),'רוצה: '+pcts(data.wheel_want),data.wheel_clone&&'לעותק שלי: '+data.wheel_clone,
+      data.strengths_top.length&&'חוזקות בולטות: '+data.strengths_top.map(lab).join(', '),data.about.role_example&&'דוגמה: '+data.about.role_example].filter(Boolean).join('\n')});
 }
 load();draw();drawStr();
 const DONE='retreat-faculty-done';
@@ -318,20 +352,19 @@ $('fin').onclick=()=>{
   const l=left(), say=t=>{$('finmsg').textContent=t;$('finmsg').classList.add('on');};
   if(l.wheel) return say('נשארו '+l.wheel+' תשובות בגלגל החשיבה (חלק 2). בלעדיהן לא נוכל להשוות בסוף היום.');
   if(l.str&&!warned){warned=true;return say('נשארו '+l.str+' משפטים בחלק 4. אפשר להשלים, או ללחוץ שוב כדי לסיים בלי תוצאת החוזקות.');}
+  if(!$('name').value.trim()){say('חסר השם, בראש הדף. לפיו נמצא את התשובות שלך בסוף היום.');$('name').focus();return;}
   save();
   try{localStorage.setItem(DONE,'1');if(!localStorage.getItem(STORE))throw 0;}
   catch(e){return say('הדפדפן הזה לא שומר תשובות (אולי חלון פרטי). כדאי לפתוח את הקישור בדפדפן רגיל.');}
-  $('finmsg').classList.remove('on');showDone();$('doneh').focus();
+  $('finmsg').classList.remove('on');send();showDone();$('doneh').focus();
 };
 $('back').onclick=()=>{document.body.classList.remove('done');$('done').classList.remove('on');scrollTo(0,0);};
-try{ if(localStorage.getItem(DONE)&&!left().wheel) showDone(); }catch(e){}
+try{ if(localStorage.getItem(DONE)&&!left().wheel){ showDone(); showSent(); flush(); } }catch(e){}
 document.addEventListener('input',()=>{draw();drawStr();save();});
-$('dl').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'}));
-  const a=document.createElement('a');a.href=u;a.download='scores.json';a.click();URL.revokeObjectURL(u);};
 let armed=false;
 $('clear').onclick=()=>{
   if(!armed){armed=true;$('clearmsg').textContent='כל התשובות יימחקו. לחיצה נוספת תאשר.';$('clearmsg').classList.add('on');return;}
-  try{localStorage.removeItem(STORE);localStorage.removeItem(DONE);localStorage.removeItem('retreat-faculty-closing-draft');}catch(e){} document.querySelectorAll('input[type=radio]').forEach(e=>e.checked=false);TEXTS.forEach(k=>$(k).value='');
+  try{Object.keys(localStorage).filter(k=>k.startsWith('retreat-faculty-')).forEach(k=>localStorage.removeItem(k));}catch(e){} document.querySelectorAll('input[type=radio]').forEach(e=>e.checked=false);TEXTS.forEach(k=>$(k).value='');
   armed=false;$('clearmsg').classList.remove('on');$('saved').textContent='';warned=false;draw();drawStr();
 };
 </script>

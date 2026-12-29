@@ -97,6 +97,7 @@
   details.alt{margin-top:1rem;color:var(--dim);font-size:.9rem}details.alt summary{cursor:pointer}details.alt button{margin-top:.6em;padding:.45em 1em}
   [hidden]{display:none!important}
   body.gate > *:not(h1):not(#nomorning){display:none}
+  .names{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8em}.names button{background:transparent;color:var(--ink);border-color:var(--line);text-align:start}
   .big{width:100%;font-size:1.15rem;padding:.9em 1em}
 </style>
 </head>
@@ -107,7 +108,7 @@
 
 <div class="banner">
   <p>בבוקר ציירת שני גלגלים: איפה כל תחום היום, ואיפה היית רוצה שיהיה. עכשיו, אחרי שבנית משהו בעצמך, נבדוק מה לדעתך <strong>באמת אפשרי</strong>.</p>
-  <p style="margin-top:.6em">כמו בבוקר, התשובות נשמרות רק אצלך. רק המשוב הקצר שבסוף נשלח לעמיר, ורק אם תלחץ/י על שליחה.</p>
+  <p style="margin-top:.6em">כמו בבוקר, התשובות מגיעות לעמיר. מה שתכתוב/י על עצמך, בשאלה האחרונה של חלק 5, נשאר רק אצלך.</p>
 </div>
 
 <div class="idrow">
@@ -116,13 +117,22 @@
 </div>
 <p id="loadmsg" class="ok"></p>
 <section class="q" id="nomorning" hidden>
-  <h2>התשובות מהבוקר לא נמצאות במכשיר הזה</h2>
-  <p style="color:var(--ink);font-size:1.1rem;margin-top:.4em"><strong>חזרו למכשיר שבו מילאתם את שאלון הפתיחה</strong>, טלפון או מחשב, ופתחו שם את אותו קישור, באותו דפדפן. התשובות יופיעו לבד.</p>
-  <details class="alt"><summary>אי אפשר לחזור למכשיר ההוא?</summary>
-    <button type="button" class="ghost" id="loadBtn">יש לי קובץ scores.json</button>
-    <button type="button" class="ghost" id="without">להמשיך בלי התשובות מהבוקר</button>
-    <p id="gatemsg" class="miss"></p>
-    <input type="file" id="loadFile" accept=".json,application/json" style="display:none"></details>
+  <div id="pick">
+    <h2>מי את/ה?</h2>
+    <p style="color:var(--ink)">בוחרים את השם, והתשובות מהבוקר חוזרות.</p>
+    <input type="text" id="who_q" placeholder="חיפוש לפי שם" aria-label="חיפוש לפי שם" style="margin-top:.8em">
+    <div class="names" id="who_list"></div>
+    <p id="who_msg" class="sub" aria-live="polite">מחפש את התשובות מהבוקר…</p>
+    <button type="button" class="ghost" id="noname" style="margin-top:1em">השם שלי לא מופיע</button>
+  </div>
+  <div id="mini" hidden>
+    <h2>נשלים את הגלגל מהבוקר</h2>
+    <p style="color:var(--ink)">דקה אחת, ואפשר להמשיך. בכל תחום: בכמה מהזמן את/ה באמת חושב/ת, ולא עושה עבודה שחוזרת על עצמה?</p>
+    <label class="fld" style="margin-top:.8em">שם פרטי ושם משפחה<input type="text" id="mini_name"></label>
+    <div id="mini_items"></div>
+    <button type="button" class="big" id="mini_go" style="margin-top:1em">ממשיכים</button>
+    <p id="mini_msg" class="miss" aria-live="polite"></p>
+  </div>
   <p class="sub">עוד לא מילאת היום? <a href="./" style="color:var(--accent);font-weight:700">מתחילים בשאלון הפתיחה</a>.</p>
 </section>
 
@@ -171,7 +181,7 @@
   <h2>5 · מה אני לוקח איתי הלאה</h2>
   <div class="about">
     <label>מה הדבר הראשון שתעשה/י מחר בבוקר?<textarea id="tomorrow"></textarea></label>
-    <label>מה למדת היום על עצמך, או על איך שאת/ה עובד/ת?<textarea id="learned"></textarea></label>
+    <label>מה למדת היום על עצמך, או על איך שאת/ה עובד/ת? <small>(נשאר רק אצלך)</small><textarea id="learned"></textarea></label>
   </div>
 </section>
 
@@ -183,6 +193,7 @@
 <div class="result" id="result">
   <h2>מה השתנה מהבוקר</h2>
   <p id="proud" style="font-size:1.1rem;margin:.3em 0 .8em"></p>
+  <p id="sent" class="time" aria-live="polite" style="font-size:.85rem;color:var(--dim)"></p>
   <div class="wheelbox">
     <svg class="radar" id="radarRes" viewBox="-110 -10 780 580" role="img" aria-label="שלושת הגלגלים שלי"></svg>
     <div>
@@ -202,7 +213,7 @@
 
 <section class="q" id="fb" hidden>
   <h2>עוד דקה אחת: משוב לעמיר</h2>
-  <p>עזרת לעצמך היום. עכשיו אפשר לעזור גם למי שיבוא אחריך. נשלחות רק התשובות שבחלק הזה.</p>
+  <p>עזרת לעצמך היום. עכשיו אפשר לעזור גם למי שיבוא אחריך. המשוב נשלח בלי שם, אלא אם תבחר/י לשתף עם השם.</p>
   <div class="about" style="margin-top:.8em">
     <div class="fld">הסדנה עמדה במה שהבטיחה? <small>(1 = בכלל לא · 5 = לגמרי)</small><div class="scale" id="fb_rate"></div></div>
     <label>מה הדבר הכי טוב שקיבלת מהסדנה?<textarea id="fb_keep"></textarea></label>
@@ -265,7 +276,7 @@ function scaleHTML(name, opts){
   return opts.map((o,i)=>`<input type="radio" id="${name}_${i}" name="${name}" value="${esc(o)}"><label for="${name}_${i}">${esc(o)}</label>`).join('');
 }
 const nums=n=>Array.from({length:n},(_,i)=>String(i+1));
-const FB_FORM='https://docs.google.com/forms/d/e/1FAIpQLSc_a9foOtclBe_7b2ejNV6eFNPneBD6LmEu9SOx0u88UcBv5A/';
+const FB_FORM='https://docs.google.com/forms/d/e/1FAIpQLSfh9ND4WKBir6nCrorhQYDOWnLnLy4JknYi57tf6W6Pumix1w/';
 const FB_OK=['כן, עם השם והמחלקה שלי','כן, בלי שם','לא, רק לעמיר'];   // must match the form options exactly
 const val=n=>{const el=document.querySelector(`input[name="${n}"]:checked`);return el?el.value:null;};
 const numVal=n=>{const v=val(n);return v==null?null:+v;};
@@ -281,7 +292,34 @@ document.getElementById('principles').innerHTML=PRINCIPLES.map(([k,t,d,q])=>
    <label class="fld">${q}<textarea id="prt_${k}" style="min-height:2.8em"></textarea></label></div>`).join('');
 document.getElementById('date').value=new Date().toISOString().slice(0,10);
 
-let M=null;   // the morning file
+let M=null;   // the morning answers
+// answers go to a form in the workshop folder. Unsent answers wait on this device and go out when the network is back
+const DATA_FORM='https://docs.google.com/forms/d/e/1FAIpQLSd8nrNrc1YGBwzZ90WUHcbyyzN9METTqSOQZothtXZN4-WoEQ/', OUT='retreat-faculty-outbox', WHO='retreat-faculty-who';
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const whoId=()=>{let w=LS.get(WHO);if(!w){w=Math.random().toString(36).slice(2,10);LS.set(WHO,w);}return w;};
+let sending=false;
+async function flush(){
+  if(sending) return; sending=true;
+  for(let q;(q=LS.get(OUT)||[]).length;){
+    try{ await fetch(DATA_FORM+'formResponse',{method:'POST',mode:'no-cors',body:new URLSearchParams(q[0].body)}); }catch(e){ break; }
+    LS.set(OUT,(LS.get(OUT)||[]).filter(x=>x.body!==q[0].body));
+  }
+  sending=false; showSent();
+}
+function queue(stage,r){
+  const body=new URLSearchParams({'entry.336573033':stage,'entry.1867244064':r.name,'entry.308704961':r.strength||'','entry.1634680052':r.build||'','entry.48857928':r.summary||'','entry.2001331066':JSON.stringify(r.data)}).toString();
+  if(LS.get('retreat-faculty-sent-'+stage)!==body){   // pressing again without a change sends nothing
+    LS.set('retreat-faculty-sent-'+stage,body);
+    LS.set(OUT,[...(LS.get(OUT)||[]).filter(x=>x.stage!==stage),{stage,body}]);
+  }
+  showSent(); flush();
+}
+function showSent(){
+  const e=document.getElementById('sent'), wait=(LS.get(OUT)||[]).length;
+  e.textContent=wait?'אין כרגע חיבור לאינטרנט. התשובות שמורות, ויישלחו לבד כשהחיבור יחזור והדף פתוח.':'התשובות הגיעו לעמיר.';
+}
+addEventListener('online',flush); setInterval(()=>{if((LS.get(OUT)||[]).length)flush();},15000);
+
 const stepText={};
 
 function renderWheelItems(){
@@ -323,34 +361,64 @@ function applyMorning(d,src){
   const q=(id,txt)=>{const el=document.getElementById(id);el.textContent=txt||'(לא נענה בבוקר)';el.classList.toggle('empty',!txt);};
   q('m_idea',d.about?.idea); q('m_clone',d.wheel_clone);
   document.getElementById('m_role').textContent=ROLE_LABEL[d.role_primary]||'—';
-  document.getElementById('loadmsg').textContent=`נטענו התשובות מהבוקר (${src}).`;
+  document.getElementById('loadmsg').textContent=src;
   document.getElementById('nomorning').hidden=true; document.body.classList.remove('gate');
   renderWheelItems(); live();
 }
 
+const full=d=>!!d&&WHEEL.every(([t])=>d.wheel_now?.[t]!=null&&d.wheel_want?.[t]!=null);
 // auto-load from this browser, if the morning questionnaire was filled on this computer
 (function(){
   let d=null; try{ d=JSON.parse(localStorage.getItem(STORE_M)||'null'); }catch(e){}
-  if(d && d.wheel_now) applyMorning(d,'מהמחשב הזה');
-  else { renderWheelItems(); live(); document.getElementById('nomorning').hidden=false; document.body.classList.add('gate');
+  if(full(d)) applyMorning(d,'התשובות שלך מהבוקר כבר כאן.');
+  else { renderWheelItems(); live(); document.getElementById('nomorning').hidden=false; document.body.classList.add('gate'); findMe();
     const q=id=>{const el=document.getElementById(id);el.textContent='(אין תשובות מהבוקר)';el.classList.add('empty');};
     q('m_idea'); q('m_clone'); }
 })();
 
-document.getElementById('without').onclick=()=>{document.getElementById('nomorning').hidden=true;document.body.classList.remove('gate');scrollTo(0,0);};
-document.getElementById('loadBtn').onclick=()=>document.getElementById('loadFile').click();
-document.getElementById('loadFile').addEventListener('change',async ev=>{
-  const f=ev.target.files[0]; if(!f) return;
-  const keep={}; WHEEL.forEach((_,n)=>keep[n]=numVal('pos'+n));
-  try{
-    const d=JSON.parse(await f.text());
-    if(!d.wheel_now) throw 0;
-    applyMorning(d,'מהקובץ');
-    WHEEL.forEach((_,n)=>{ if(keep[n]!=null) document.getElementById(`pos${n}_${keep[n]/10}`).checked=true; });
-    live();
-  }catch(e){ const m=document.getElementById('gatemsg'); m.classList.add('on'); m.textContent='זה לא קובץ scores.json משאלון הבוקר של סדנת הסגל.'; }
-  ev.target.value='';
-});
+// another browser or device: pick a name, and the morning answers come back from the workshop sheet
+function readMornings(){
+  return new Promise((yes,no)=>{
+    const cb='cb'+Date.now(), s=document.createElement('script'), t=setTimeout(()=>no(),12000);
+    window[cb]=d=>{clearTimeout(t);s.remove();
+      if(d.status==='error') return no();
+      const by=new Map();
+      for(const r of d.table.rows){ try{const m=JSON.parse(r.c[0].v); if(full(m)&&m.name){by.delete(m.who);by.set(m.who,m);}}catch(e){} }   // the latest version of each person
+      yes([...by.values()].reverse()); };
+    s.onerror=()=>{clearTimeout(t);no();};
+    s.src='https://docs.google.com/spreadsheets/d/1PT3H9xvd2_vUWH3s14K6Srn4N0Rw7-UczUqD3pAkfhY/gviz/tq?gid=1474139509&headers=1&tq='+encodeURIComponent("select C where B='בוקר'")+'&tqx=responseHandler:'+cb+'&_='+Date.now();
+    document.head.append(s);
+  });
+}
+function adopt(d,msg,done){
+  LS.set(STORE_M,d); if(d.who) LS.set(WHO,d.who);
+  if(done) try{localStorage.setItem('retreat-faculty-done','1');}catch(e){}
+  document.getElementById('name').value=''; applyMorning(d,msg); scrollTo(0,0);
+}
+let people=[];
+function showPeople(){
+  const q=document.getElementById('who_q').value.trim(), box=document.getElementById('who_list'), hit=people.filter(p=>p.name.includes(q));
+  box.replaceChildren(...hit.sort((a,b)=>a.name.localeCompare(b.name,'he')).map(p=>{
+    const b=document.createElement('button'), twin=people.filter(x=>x.name===p.name).length>1;
+    b.type='button'; b.textContent=p.name+(twin&&p.about?.idea?' · '+p.about.idea.slice(0,40):'');   // same name twice: the idea tells them apart
+    b.onclick=()=>adopt(p,'התשובות שלך מהבוקר כבר כאן.',true); return b; }));
+  if(people.length) document.getElementById('who_msg').textContent=hit.length?'':'לא נמצא שם כזה.';
+}
+async function findMe(){
+  const m=document.getElementById('who_msg');
+  try{ people=await readMornings(); m.textContent=people.length?'':'עוד לא הגיעו תשובות מהבוקר.'; showPeople(); }
+  catch(e){ m.textContent='אין כרגע חיבור לאינטרנט. ננסה שוב לבד.'; setTimeout(()=>{if(document.body.classList.contains('gate'))findMe();},8000); }
+}
+document.getElementById('who_q').addEventListener('input',showPeople);
+document.getElementById('mini_items').innerHTML=WHEEL.map(([t],n)=>`<div class="wrow"><div class="t">${t}</div><div class="k" style="color:var(--now)">היום %</div><div class="scale">${scaleHTML('mn'+n,PCT)}</div><div class="k">הייתי רוצה %</div><div class="scale">${scaleHTML('mw'+n,PCT)}</div></div>`).join('');
+document.getElementById('noname').onclick=()=>{document.getElementById('pick').hidden=true;document.getElementById('mini').hidden=false;document.getElementById('mini_name').value=document.getElementById('who_q').value;scrollTo(0,0);};
+document.getElementById('mini_go').onclick=()=>{
+  const now={},want={}, name=document.getElementById('mini_name').value.trim(), m=document.getElementById('mini_msg');
+  WHEEL.forEach(([t],n)=>{const a=numVal('mn'+n),b=numVal('mw'+n);if(a!=null)now[t]=a;if(b!=null)want[t]=b;});
+  const d={kind:'faculty-know-yourself',version:3,name,wheel_now:now,wheel_want:want,who:whoId()};
+  if(!name||!full(d)){m.textContent=name?'נשארו עוד תשובות בגלגל.':'חסר השם.';m.classList.add('on');return;}
+  adopt({...(LS.get(STORE_M)||{}),...d},'אפשר להמשיך.',false);
+};
 
 function collect(){
   const missing=[];
@@ -384,6 +452,8 @@ document.getElementById('calc').onclick=()=>{
   miss.classList.remove('on');
   const d=res.data; current=d;
   try{ localStorage.setItem(STORE_C,JSON.stringify(d)); }catch(e){}
+  const {learned,...out}=d, pcts=o=>WHEEL.map(([t,s])=>s+' '+(o?.[t]??'?')+'%').join(', ');   // 'learned' stays on this device
+  queue('סיום',{name:d.name,strength:d.role_actual,build:d.built,data:{...out,who:whoId()},summary:['אפשרי עכשיו: '+pcts(d.wheel_possible),d.for_whom&&'בשביל מי: '+d.for_whom,d.where&&'איפה: '+d.where,d.built_group&&'בקבוצה: '+d.built_group,...Object.entries(d.first_steps).filter(x=>x[1]).map(([t,x])=>'צעד ראשון, '+t+': '+x),d.tomorrow&&'מחר בבוקר: '+d.tomorrow].filter(Boolean).join('\n')});
   radar(document.getElementById('radarRes'),SHORT,series());
   let s='';
   if(M){
@@ -394,7 +464,7 @@ document.getElementById('calc').onclick=()=>{
     if(grew.length) s+=`הגלגל גדל מעבר למה שדמיינת בבוקר ב: <strong>${esc(grew.map(short).join(', '))}</strong>.<br>`;
     if(shrank.length) s+=`ובתחומים האלה היום הוריד ציפיות: <strong>${esc(shrank.map(short).join(', '))}</strong>. גם זה מידע חשוב.<br>`;
     if(!grew.length && !shrank.length) s+='מה שאפשרי עכשיו זהה למה שרצית בבוקר.';
-  } else s='בלי הקובץ מהבוקר אפשר לראות רק את הגלגל של עכשיו.';
+  } else s='בלי התשובות מהבוקר אפשר לראות רק את הגלגל של עכשיו.';
   document.getElementById('summary').innerHTML=s;
   const st=Object.entries(d.first_steps);
   document.getElementById('stepsOut').innerHTML = st.length
@@ -421,9 +491,9 @@ document.getElementById('sendfb').onclick=async()=>{
   if(!quote&&!rate&&!T('fb_keep')&&!T('fb_change')) return say('עוד לא כתבת כלום. גם ציון אחד עוזר.');
   if((quote||T('fb_keep'))&&!ok) return say('רק עוד בחירה אחת: אפשר לשתף ברבים את מה שכתבת?');
   if(ok===FB_OK[0]&&!T('fb_who')) return say('חסר השם שיופיע ליד הדברים שלך. אפשר גם לבחור "כן, בלי שם".');
-  const p=new URLSearchParams({'entry.1586448418':T('fb_keep'),'entry.457362385':T('fb_change'),'entry.1851621470':quote,'entry.905666304':rate||''});
-  if(ok) p.set('entry.2116626498',ok);
-  if(ok===FB_OK[0]) p.set('entry.1531747739',T('fb_who'));   // the name leaves the page only with this permission
+  const p=new URLSearchParams({'entry.1454044819':T('fb_keep'),'entry.239703840':T('fb_change'),'entry.1589271973':quote,'entry.104354266':rate||''});
+  if(ok) p.set('entry.664210544',ok);
+  if(ok===FB_OK[0]) p.set('entry.475654051',T('fb_who'));   // the name leaves the page only with this permission
   b.disabled=true;
   // the browser hides Google's reply, so only a network failure can be detected here
   try{ await fetch(FB_FORM+'formResponse',{method:'POST',mode:'no-cors',body:p}); b.textContent='נשלח'; say('תודה! המשוב נשלח.',true); }
@@ -441,10 +511,11 @@ const DRAFT='retreat-faculty-closing-draft';
   document.getElementById('steps').innerHTML=''; live();
   document.getElementById('fb_who_row').hidden=val('fb_ok')!==FB_OK[0];
 })();
-document.addEventListener('input',()=>{
+document.addEventListener('input',e=>{
+  if(e.target.closest?.('#nomorning')) return;
   document.querySelectorAll('#steps input').forEach(el=>stepText[el.dataset.t]=el.value);
-  const text={}; document.querySelectorAll('textarea[id],input[type=text][id],#name').forEach(el=>text[el.id]=el.value);
-  try{ localStorage.setItem(DRAFT,JSON.stringify({text,steps:stepText,radio:[...document.querySelectorAll('input[type=radio]:checked')].map(e=>e.id)})); }catch(e){}
+  const text={}; document.querySelectorAll('textarea[id],input[type=text][id],#name').forEach(el=>{if(!el.closest('#nomorning'))text[el.id]=el.value;});
+  try{ localStorage.setItem(DRAFT,JSON.stringify({text,steps:stepText,radio:[...document.querySelectorAll('input[type=radio]:checked')].filter(e=>!e.closest('#nomorning')).map(e=>e.id)})); }catch(e){}
 });
 
 </script>
