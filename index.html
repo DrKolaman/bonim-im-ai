@@ -105,6 +105,12 @@
   .time{font-size:.85rem;font-weight:600;color:var(--dim)}
   .gap{border-inline-start:5px solid var(--accent2);padding:.6em 1em;margin-top:1em;background:var(--bg);border-radius:8px}
   .gap p{color:var(--ink)}
+  .cta{display:block;text-align:center;background:var(--accent2);color:#fff;font-weight:800;font-size:1.15rem;text-decoration:none;border-radius:12px;padding:.9em 1em;margin:1.2rem 0}
+  @media (prefers-color-scheme:dark){.cta{color:#12161d}}
+  details.alt{margin-top:1rem;color:var(--dim);font-size:.9rem}details.alt summary{cursor:pointer}details.alt button{margin-top:.6em;padding:.45em 1em}
+  [hidden]{display:none!important}
+  body.done > *:not(h1):not(#done){display:none}
+  .big{width:100%;font-size:1.15rem;padding:.9em 1em;margin-top:1rem}
 </style>
 </head>
 <body>
@@ -112,9 +118,21 @@
 <h1>מה אני בונה היום</h1>
 <p class="sub">סדנת סגל, הפקולטה לטכנולוגיה · שאלון פתיחה · כ-15 דקות</p>
 
+<div id="done" class="result" style="border-color:var(--accent2)">
+  <h2 tabindex="-1" id="doneh">סיימת, הכול נשמר</h2>
+  <p>אין מה לשלוח. התשובות מחכות לך <strong>במכשיר הזה ובדפדפן הזה</strong>.</p>
+  <div class="gap" id="mine"></div>
+  <p style="margin-top:1em"><strong>בסוף היום</strong> פותחים כאן שוב את אותו קישור, וממשיכים מכאן:</p>
+  <a class="cta" id="next" href="closing.html">ממשיכים לשאלון הסיום ←</a>
+  <button class="ghost" id="back" type="button">חזרה לתשובות שלי</button>
+</div>
+
 <div class="banner">
   <p><strong>עוצרים רגע לחשוב, לפני שבונים.</strong> אין תשובות נכונות ואין ציון. התשובות נשמרות רק במכשיר שלך, ובסוף היום נחזור אליהן.</p>
+  <p style="margin-top:.5em">כדאי למלא <strong>במחשב הנייד</strong> שאיתו עובדים היום: שאלון הסיום ימשיך מכאן לבד.</p>
 </div>
+
+<p class="sub" id="again">כבר מילאת היום? התשובות מחכות לך במכשיר ובדפדפן שבהם מילאת. פותחים שם את אותו קישור.</p>
 
 <div class="idrow"><label>שם<input id="name" autocomplete="name"></label></div>
 
@@ -159,9 +177,10 @@
 </section>
 
 <p id="saved" class="sub" aria-live="polite"></p>
-<div class="actions"><button id="dl" type="button">הורדת עותק לגיבוי</button><button class="ghost" id="clear" type="button">התחלה מחדש</button></div>
+<button class="big" id="fin" type="button">סיימתי</button>
+<p id="finmsg" class="miss" aria-live="polite"></p>
+<details class="alt"><summary>עוברים למחשב אחר, או מתחילים מחדש?</summary><button class="ghost" id="dl" type="button">הורדת התשובות שלי</button> <button class="ghost" id="clear" type="button">מחיקה והתחלה מחדש</button></details>
 <p id="clearmsg" class="miss"></p>
-<p class="sub">בסוף היום ממשיכים ל<a href="closing.html" style="color:var(--accent);font-weight:700">שאלון הסיום</a>, באותו מחשב ובאותו דפדפן.</p>
 
 <script>
 const STORE='retreat-faculty-scores';   // same key and field names the closing questionnaire reads
@@ -286,14 +305,34 @@ function load(){
   $('role_example').value=d.about?.role_example||'';ROLES.forEach(([k],i)=>{$('r_'+i).checked=k===d.role_chosen;});Object.entries(d.strength_answers||{}).forEach(([k,v])=>{const e=$(k+'_'+v);if(e)e.checked=true;});
 }
 load();draw();drawStr();
+const DONE='retreat-faculty-done';
+const left=()=>({wheel:WHEEL.reduce((a,_,n)=>a+(num('whn'+n)===null)+(num('whw'+n)===null),0),str:strengths().left});
+function showDone(){
+  const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])), r=ROLES.find(x=>x[0]===collect().role_primary), idea=$('idea').value.trim();
+  $('mine').innerHTML=(idea?'<p><strong>היום אני בונה:</strong> '+esc(idea)+'</p>':'')+(r?'<p><strong>החוזקה שאני מביא/ה לקבוצה:</strong> '+r[1]+'</p>':'');
+  $('mine').hidden=!$('mine').innerHTML;
+  document.body.classList.add('done');$('done').classList.add('on');scrollTo(0,0);
+}
+let warned=false;
+$('fin').onclick=()=>{
+  const l=left(), say=t=>{$('finmsg').textContent=t;$('finmsg').classList.add('on');};
+  if(l.wheel) return say('נשארו '+l.wheel+' תשובות בגלגל החשיבה (חלק 2). בלעדיהן לא נוכל להשוות בסוף היום.');
+  if(l.str&&!warned){warned=true;return say('נשארו '+l.str+' משפטים בחלק 4. אפשר להשלים, או ללחוץ שוב כדי לסיים בלי תוצאת החוזקות.');}
+  save();
+  try{localStorage.setItem(DONE,'1');if(!localStorage.getItem(STORE))throw 0;}
+  catch(e){return say('הדפדפן הזה לא שומר תשובות (אולי חלון פרטי). כדאי לפתוח את הקישור בדפדפן רגיל.');}
+  $('finmsg').classList.remove('on');showDone();$('doneh').focus();
+};
+$('back').onclick=()=>{document.body.classList.remove('done');$('done').classList.remove('on');scrollTo(0,0);};
+try{ if(localStorage.getItem(DONE)&&!left().wheel) showDone(); }catch(e){}
 document.addEventListener('input',()=>{draw();drawStr();save();});
 $('dl').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'}));
   const a=document.createElement('a');a.href=u;a.download='scores.json';a.click();URL.revokeObjectURL(u);};
 let armed=false;
 $('clear').onclick=()=>{
   if(!armed){armed=true;$('clearmsg').textContent='כל התשובות יימחקו. לחיצה נוספת תאשר.';$('clearmsg').classList.add('on');return;}
-  try{localStorage.removeItem(STORE);}catch(e){} document.querySelectorAll('input[type=radio]').forEach(e=>e.checked=false);TEXTS.forEach(k=>$(k).value='');
-  armed=false;$('clearmsg').classList.remove('on');$('saved').textContent='';draw();drawStr();
+  try{localStorage.removeItem(STORE);localStorage.removeItem(DONE);localStorage.removeItem('retreat-faculty-closing-draft');}catch(e){} document.querySelectorAll('input[type=radio]').forEach(e=>e.checked=false);TEXTS.forEach(k=>$(k).value='');
+  armed=false;$('clearmsg').classList.remove('on');$('saved').textContent='';warned=false;draw();drawStr();
 };
 </script>
 </body>

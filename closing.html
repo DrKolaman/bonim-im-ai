@@ -92,6 +92,12 @@
     .actions{display:none}
     section.q{page-break-inside:avoid;border-color:#999}
   }
+  .cta{display:block;text-align:center;background:var(--accent2);color:#fff;font-weight:800;font-size:1.15rem;text-decoration:none;border-radius:12px;padding:.9em 1em;margin:1.2rem 0}
+  @media (prefers-color-scheme:dark){.cta{color:#12161d}}
+  details.alt{margin-top:1rem;color:var(--dim);font-size:.9rem}details.alt summary{cursor:pointer}details.alt button{margin-top:.6em;padding:.45em 1em}
+  [hidden]{display:none!important}
+  body.gate > *:not(h1):not(#nomorning){display:none}
+  .big{width:100%;font-size:1.15rem;padding:.9em 1em}
 </style>
 </head>
 <body>
@@ -101,16 +107,24 @@
 
 <div class="banner">
   <p>בבוקר ציירת שני גלגלים: איפה כל תחום היום, ואיפה היית רוצה שיהיה. עכשיו, אחרי שבנית משהו בעצמך, נבדוק מה לדעתך <strong>באמת אפשרי</strong>.</p>
-  <p style="margin-top:.6em">כמו בבוקר, התשובות נשמרות רק אצלך. החלק האחרון, המשוב למרצה, נשלח רק אם תרצה/י.</p>
+  <p style="margin-top:.6em">כמו בבוקר, התשובות נשמרות רק אצלך. רק המשוב הקצר שבסוף נשלח לעמיר, ורק אם תלחץ/י על שליחה.</p>
 </div>
 
 <div class="idrow">
   <label>שם<input id="name" placeholder="השם שלך"></label>
   <label>תאריך<input id="date" type="date"></label>
-  <label>התשובות מהבוקר <button type="button" class="ghost" id="loadBtn" style="padding:.5em 1em">טען scores.json</button>
-    <input type="file" id="loadFile" accept=".json,application/json" style="display:none"></label>
 </div>
 <p id="loadmsg" class="ok"></p>
+<section class="q" id="nomorning" hidden>
+  <h2>התשובות מהבוקר לא נמצאות במכשיר הזה</h2>
+  <p style="color:var(--ink);font-size:1.1rem;margin-top:.4em"><strong>חזרו למכשיר שבו מילאתם את שאלון הפתיחה</strong>, טלפון או מחשב, ופתחו שם את אותו קישור, באותו דפדפן. התשובות יופיעו לבד.</p>
+  <details class="alt"><summary>אי אפשר לחזור למכשיר ההוא?</summary>
+    <button type="button" class="ghost" id="loadBtn">יש לי קובץ scores.json</button>
+    <button type="button" class="ghost" id="without">להמשיך בלי התשובות מהבוקר</button>
+    <p id="gatemsg" class="miss"></p>
+    <input type="file" id="loadFile" accept=".json,application/json" style="display:none"></details>
+  <p class="sub">עוד לא מילאת היום? <a href="./" style="color:var(--accent);font-weight:700">מתחילים בשאלון הפתיחה</a>.</p>
+</section>
 
 <section class="q">
   <h2>1 · מה תכננת בבוקר</h2>
@@ -161,26 +175,14 @@
   </div>
 </section>
 
-<section class="q">
-  <h2>6 · למרצה (רשות)</h2>
-  <p>רק החלק הזה נשלח לעמיר, ורק אם תלחץ/י "העתק משוב" ותשלח/י אותו.</p>
-  <div class="about" style="margin-top:.6em">
-    <label>מה לשמור בדיוק כמו שהיה?<textarea id="fb_keep"></textarea></label>
-    <label>מה לשנות?<textarea id="fb_change"></textarea></label>
-    <div class="fld">הסדנה עמדה במה שהבטיחה? <small>(1 = בכלל לא · 5 = לגמרי)</small><div class="scale" id="fb_rate"></div></div>
-  </div>
-  <div class="actions"><button class="ghost" id="cpfb" type="button">העתק משוב למרצה</button></div>
-  <p class="miss" id="fbmsg"></p>
-</section>
-
 <div class="actions">
-  <button id="calc">הצג את התמונה המלאה</button>
-  <button class="ghost" id="fillDemo" style="display:none">מילוי לדוגמה (למרצה)</button>
+  <button id="calc">לראות מה השתנה מהבוקר</button>
 </div>
 <p class="miss" id="miss"></p>
 
 <div class="result" id="result">
-  <h2>גלגל החשיבה שלי</h2>
+  <h2>מה השתנה מהבוקר</h2>
+  <p id="proud" style="font-size:1.1rem;margin:.3em 0 .8em"></p>
   <div class="wheelbox">
     <svg class="radar" id="radarRes" viewBox="-110 -10 780 580" role="img" aria-label="שלושת הגלגלים שלי"></svg>
     <div>
@@ -190,14 +192,29 @@
   </div>
   <h3>הצעדים הראשונים שלי</h3>
   <div id="stepsOut"></div>
-  <h3>הקובץ שלך</h3>
-  <p>נשמר בדפדפן במחשב הזה. ליתר ביטחון, הורד/י גם את <code>closing.json</code> לאותה תיקייה של <code>scores.json</code>.</p>
+  <details class="alt"><summary>לשמור עותק או להדפיס</summary>
   <div class="actions">
     <button id="dl">הורד closing.json</button>
     <button class="ghost" id="pr">הדפס / שמור PDF</button>
   </div>
-  <pre id="json"></pre>
+  <pre id="json" hidden></pre></details>
 </div>
+
+<section class="q" id="fb" hidden>
+  <h2>עוד דקה אחת: משוב לעמיר</h2>
+  <p>עזרת לעצמך היום. עכשיו אפשר לעזור גם למי שיבוא אחריך. נשלחות רק התשובות שבחלק הזה.</p>
+  <div class="about" style="margin-top:.8em">
+    <div class="fld">הסדנה עמדה במה שהבטיחה? <small>(1 = בכלל לא · 5 = לגמרי)</small><div class="scale" id="fb_rate"></div></div>
+    <label>מה הדבר הכי טוב שקיבלת מהסדנה?<textarea id="fb_keep"></textarea></label>
+    <label>במשפט אחד: מה היית מספר/ת למי ששוקל/ת להגיע לסדנה?<textarea id="fb_quote" placeholder='למשל: "הגעתי בלי לדעת כלום, ויצאתי עם כלי שאשתמש בו כבר השבוע."'></textarea></label>
+    <div class="fld">אפשר לשתף ברבים את שתי התשובות האלה, למשל בפרסום של סדנאות נוספות?<div class="scale" id="fb_ok"></div></div>
+    <label id="fb_who_row" hidden>השם והמחלקה, כמו שיופיעו ליד הדברים שלך<input type="text" id="fb_who"></label>
+    <label>מה כדאי לשנות? <small>(מגיע רק לעמיר, לא יפורסם)</small><textarea id="fb_change"></textarea></label>
+  </div>
+  <div class="actions"><button class="big" id="sendfb" type="button">סיימתי, לשלוח לעמיר</button></div>
+  <p class="miss" id="fbmsg" aria-live="polite"></p>
+  <p class="sub" style="font-size:.85rem">השליחה לא עובדת? <a id="fbform" target="_blank" rel="noopener" style="color:var(--accent)">אפשר למלא את המשוב כאן</a>.</p>
+</section>
 
 <script>
 const STORE_M='retreat-faculty-scores', STORE_C='retreat-faculty-closing';
@@ -248,12 +265,16 @@ function scaleHTML(name, opts){
   return opts.map((o,i)=>`<input type="radio" id="${name}_${i}" name="${name}" value="${esc(o)}"><label for="${name}_${i}">${esc(o)}</label>`).join('');
 }
 const nums=n=>Array.from({length:n},(_,i)=>String(i+1));
+const FB_FORM='https://docs.google.com/forms/d/e/1FAIpQLSc_a9foOtclBe_7b2ejNV6eFNPneBD6LmEu9SOx0u88UcBv5A/';
+const FB_OK=['כן, עם השם והמחלקה שלי','כן, בלי שם','לא, רק לעמיר'];   // must match the form options exactly
 const val=n=>{const el=document.querySelector(`input[name="${n}"]:checked`);return el?el.value:null;};
 const numVal=n=>{const v=val(n);return v==null?null:+v;};
 
 document.getElementById('got').innerHTML=scaleHTML('got',['כן','חלקית','בניתי משהו אחר']);
 document.getElementById('role_actual').innerHTML=scaleHTML('role_actual',ROLE_NAMES);
 document.getElementById('fb_rate').innerHTML=scaleHTML('fb_rate',nums(5));
+document.getElementById('fb_ok').innerHTML=scaleHTML('fb_ok',FB_OK);
+document.getElementById('fbform').href=FB_FORM+'viewform?hl=iw';
 document.getElementById('principles').innerHTML=PRINCIPLES.map(([k,t,d,q])=>
   `<div class="principle"><div><b>${t}</b><div style="color:var(--dim);font-size:.9rem">${d}</div></div>
    <div class="scale">${scaleHTML('pr_'+k,nums(5))}</div>
@@ -303,6 +324,7 @@ function applyMorning(d,src){
   q('m_idea',d.about?.idea); q('m_clone',d.wheel_clone);
   document.getElementById('m_role').textContent=ROLE_LABEL[d.role_primary]||'—';
   document.getElementById('loadmsg').textContent=`נטענו התשובות מהבוקר (${src}).`;
+  document.getElementById('nomorning').hidden=true; document.body.classList.remove('gate');
   renderWheelItems(); live();
 }
 
@@ -310,11 +332,12 @@ function applyMorning(d,src){
 (function(){
   let d=null; try{ d=JSON.parse(localStorage.getItem(STORE_M)||'null'); }catch(e){}
   if(d && d.wheel_now) applyMorning(d,'מהמחשב הזה');
-  else { renderWheelItems(); live();
-    const q=id=>{const el=document.getElementById(id);el.textContent='טען/י את scores.json מהבוקר כדי לראות כאן מה ענית.';el.classList.add('empty');};
+  else { renderWheelItems(); live(); document.getElementById('nomorning').hidden=false; document.body.classList.add('gate');
+    const q=id=>{const el=document.getElementById(id);el.textContent='(אין תשובות מהבוקר)';el.classList.add('empty');};
     q('m_idea'); q('m_clone'); }
 })();
 
+document.getElementById('without').onclick=()=>{document.getElementById('nomorning').hidden=true;document.body.classList.remove('gate');scrollTo(0,0);};
 document.getElementById('loadBtn').onclick=()=>document.getElementById('loadFile').click();
 document.getElementById('loadFile').addEventListener('change',async ev=>{
   const f=ev.target.files[0]; if(!f) return;
@@ -325,7 +348,7 @@ document.getElementById('loadFile').addEventListener('change',async ev=>{
     applyMorning(d,'מהקובץ');
     WHEEL.forEach((_,n)=>{ if(keep[n]!=null) document.getElementById(`pos${n}_${keep[n]/10}`).checked=true; });
     live();
-  }catch(e){ const m=document.getElementById('loadmsg'); m.textContent='זה לא קובץ scores.json משאלון הבוקר של סדנת הסגל.'; }
+  }catch(e){ const m=document.getElementById('gatemsg'); m.classList.add('on'); m.textContent='זה לא קובץ scores.json משאלון הבוקר של סדנת הסגל.'; }
   ev.target.value='';
 });
 
@@ -350,8 +373,7 @@ function collect(){
     wheel_now_avg:avg(M?.wheel_now), wheel_want_avg:avg(M?.wheel_want), wheel_possible_avg:avg(possible),
     clone_morning:M?.wheel_clone||null, clone_after:T('clone_after'), use_morning:M?.wheel_use||null,
     first_steps:steps, principles,
-    tomorrow:T('tomorrow'), learned:T('learned'),
-    feedback:{keep:T('fb_keep'),change:T('fb_change'),rating:numVal('fb_rate')}
+    tomorrow:T('tomorrow'), learned:T('learned')
   }};
 }
 
@@ -379,7 +401,9 @@ document.getElementById('calc').onclick=()=>{
     ? '<ul style="padding-inline-start:1.2em">'+st.map(([t,x])=>`<li><b>${esc(t)}:</b> ${esc(x)||'<span style="color:var(--dim)">(עוד לא נכתב)</span>'}</li>`).join('')+'</ul>'
     : '<p>אין תחום שבו האפשרי גבוה מהיום.</p>';
   document.getElementById('json').textContent=JSON.stringify(d,null,2);
+  document.getElementById('proud').textContent=d.built?'היום בנית: '+d.built:'';
   document.getElementById('result').classList.add('on');
+  document.getElementById('fb').hidden=false;
   document.getElementById('result').scrollIntoView({behavior:'smooth'});
 };
 
@@ -389,24 +413,40 @@ document.getElementById('dl').onclick=()=>{
   const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='closing.json'; a.click(); URL.revokeObjectURL(a.href);
 };
 document.getElementById('pr').onclick=()=>print();
-document.getElementById('cpfb').onclick=async()=>{
-  const T=id=>document.getElementById(id).value.trim();
-  const txt=`משוב על סדנת הסגל\nמה לשמור: ${T('fb_keep')}\nמה לשנות: ${T('fb_change')}\nעמדה במה שהבטיחה (1–5): ${numVal('fb_rate')??'—'}`;
-  const m=document.getElementById('fbmsg');
-  try{ await navigator.clipboard.writeText(txt); m.textContent='הועתק. אפשר להדביק בוואטסאפ או במייל לעמיר.'; m.style.color='var(--accent2)'; }
-  catch(e){ m.textContent='ההעתקה נחסמה. אפשר להעתיק את הטקסט ידנית מהשדות.'; }
-  m.classList.add('on');
+document.getElementById('fb_ok').addEventListener('change',()=>{document.getElementById('fb_who_row').hidden=val('fb_ok')!==FB_OK[0];});
+document.getElementById('sendfb').onclick=async()=>{
+  const T=id=>document.getElementById(id).value.trim(), m=document.getElementById('fbmsg'), b=document.getElementById('sendfb');
+  const say=(t,good)=>{m.textContent=t;m.style.color=good?'var(--accent2)':'';m.classList.add('on');};
+  const quote=T('fb_quote'), ok=val('fb_ok'), rate=val('fb_rate');
+  if(!quote&&!rate&&!T('fb_keep')&&!T('fb_change')) return say('עוד לא כתבת כלום. גם ציון אחד עוזר.');
+  if((quote||T('fb_keep'))&&!ok) return say('רק עוד בחירה אחת: אפשר לשתף ברבים את מה שכתבת?');
+  if(ok===FB_OK[0]&&!T('fb_who')) return say('חסר השם שיופיע ליד הדברים שלך. אפשר גם לבחור "כן, בלי שם".');
+  const p=new URLSearchParams({'entry.1586448418':T('fb_keep'),'entry.457362385':T('fb_change'),'entry.1851621470':quote,'entry.905666304':rate||''});
+  if(ok) p.set('entry.2116626498',ok);
+  if(ok===FB_OK[0]) p.set('entry.1531747739',T('fb_who'));   // the name leaves the page only with this permission
+  b.disabled=true;
+  // the browser hides Google's reply, so only a network failure can be detected here
+  try{ await fetch(FB_FORM+'formResponse',{method:'POST',mode:'no-cors',body:p}); b.textContent='נשלח'; say('תודה! המשוב נשלח.',true); }
+  catch(e){ b.disabled=false; say('אין חיבור כרגע. אפשר לנסות שוב, או למלא בקישור שלמטה.'); }
 };
 
-document.getElementById('fillDemo').onclick=()=>{
-  if(!M){ const now={},want={}; WHEEL.forEach(([t])=>{now[t]=10*(1+Math.floor(Math.random()*5));want[t]=Math.min(100,now[t]+10*(2+Math.floor(Math.random()*3)));});
-    applyMorning({name:'דוגמה',about:{want:'(דוגמה) לבנות כלי שבודק תרגילים בקורס',idea:'(דוגמה) משוב אוטומטי על תרגילי בית'},role_primary:'מתניע',wheel_now:now,wheel_want:want,wheel_clone:'(דוגמה) בדיקת תרגילים, ערעורים, מיילים לסטודנטים'},'דוגמה'); }
-  WHEEL.forEach(([t],n)=>{ const v=Math.min(100,(M.wheel_want[t]??50)+10*Math.floor(Math.random()*3)); document.getElementById(`pos${n}_${v/10}`).checked=true; });
-  if(!document.getElementById('clone_after').value) document.getElementById('clone_after').value='(דוגמה) בוט קורס שעונה לסטודנטים ומסכם לי כל שבוע באילו נושאים התקשו';
-  ['got','role_actual','fb_rate',...PRINCIPLES.map(p=>'pr_'+p[0])].forEach(n=>{const o=document.querySelectorAll(`input[name="${n}"]`);o[Math.floor(Math.random()*o.length)].checked=true;});
-  if(!document.getElementById('name').value) document.getElementById('name').value='דוגמה';
-  live();
-};
+// keep a draft, so closing the tab does not lose the answers
+const DRAFT='retreat-faculty-closing-draft';
+(function(){
+  let d=null; try{ d=JSON.parse(localStorage.getItem(DRAFT)||'null'); }catch(e){}
+  if(!d) return;
+  Object.assign(stepText,d.steps);
+  Object.entries(d.text||{}).forEach(([k,v])=>{const el=document.getElementById(k); if(el&&v) el.value=v;});
+  (d.radio||[]).forEach(k=>{const el=document.getElementById(k); if(el) el.checked=true;});
+  document.getElementById('steps').innerHTML=''; live();
+  document.getElementById('fb_who_row').hidden=val('fb_ok')!==FB_OK[0];
+})();
+document.addEventListener('input',()=>{
+  document.querySelectorAll('#steps input').forEach(el=>stepText[el.dataset.t]=el.value);
+  const text={}; document.querySelectorAll('textarea[id],input[type=text][id],#name').forEach(el=>text[el.id]=el.value);
+  try{ localStorage.setItem(DRAFT,JSON.stringify({text,steps:stepText,radio:[...document.querySelectorAll('input[type=radio]:checked')].map(e=>e.id)})); }catch(e){}
+});
+
 </script>
 </body>
 </html>
