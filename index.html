@@ -159,8 +159,9 @@
 </section>
 
 <p id="saved" class="sub" aria-live="polite"></p>
-<div class="actions"><button id="dl" type="button">העתקת התשובות שלי</button><button class="ghost" id="clear" type="button">התחלה מחדש</button></div>
+<div class="actions"><button id="dl" type="button">הורדת עותק לגיבוי</button><button class="ghost" id="clear" type="button">התחלה מחדש</button></div>
 <p id="clearmsg" class="miss"></p>
+<p class="sub">בסוף היום ממשיכים ל<a href="closing.html" style="color:var(--accent);font-weight:700">שאלון הסיום</a>, באותו מחשב ובאותו דפדפן.</p>
 
 <script>
 const STORE='retreat-faculty-scores';   // same key and field names the closing questionnaire reads
@@ -274,7 +275,7 @@ function collect(){
 }
 function save(){
   try{localStorage.setItem(STORE,JSON.stringify(collect()));$('saved').textContent='נשמר במכשיר הזה.';}
-  catch(e){$('saved').textContent='הדפדפן לא מאפשר שמירה. כדאי להעתיק את התשובות בסוף.';}
+  catch(e){$('saved').textContent='הדפדפן לא מאפשר שמירה. כדאי להוריד עותק בסוף.';}
 }
 function load(){
   let d;try{d=JSON.parse(localStorage.getItem(STORE)||'null');}catch(e){}
@@ -286,9 +287,8 @@ function load(){
 }
 load();draw();drawStr();
 document.addEventListener('input',()=>{draw();drawStr();save();});
-$('dl').onclick=async()=>{const t=JSON.stringify(collect(),null,2);
-  try{await navigator.clipboard.writeText(t);$('saved').textContent='התשובות הועתקו. אפשר להדביק אותן בכל מקום.';}
-  catch(e){$('saved').textContent='ההעתקה לא הצליחה בדפדפן הזה.';}};
+$('dl').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=u;a.download='scores.json';a.click();URL.revokeObjectURL(u);};
 let armed=false;
 $('clear').onclick=()=>{
   if(!armed){armed=true;$('clearmsg').textContent='כל התשובות יימחקו. לחיצה נוספת תאשר.';$('clearmsg').classList.add('on');return;}

@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מה אני לוקח איתי: סדנת סגל</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --bg:#f7f8fa; --card:#fff; --ink:#182130; --dim:#5b6b80; --line:#dde3ea;
+    --accent:#b3701a; --accent2:#0f7a63; --warn:#a33; --now:#2f6fdc; --want:#8a94a6; --pos:#d93636; --ai:#0f7a63;
+    --font:"Segoe UI","Assistant","Rubik","Arial Hebrew",Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#12161d;--card:#1a2029;--ink:#eef2f7;--dim:#93a1b5;--line:#2c3644;
+          --accent:#f0b429;--accent2:#3ec9a7;--warn:#ff9db0;--now:#4c8dff;--want:#a9b3c4;--pos:#ff5a5d;--ai:#3ec9a7}
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.55;
+       padding:2rem 1rem 6rem;max-width:60rem;margin-inline:auto}
+  h1{font-size:clamp(1.7rem,4vw,2.6rem);font-weight:800;letter-spacing:-.02em}
+  h2{font-size:clamp(1.3rem,2.6vw,1.8rem);font-weight:800;margin:0 0 .3em}
+  h3{font-size:1.05rem;font-weight:700;color:var(--accent);margin:1.4em 0 .5em}
+  p{color:var(--dim)}
+  .sub{margin-top:.5em}
+  .banner{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--accent2);
+          border-radius:12px;padding:1rem 1.2rem;margin:1.5rem 0}
+  .banner p{color:var(--ink)}
+  .idrow{display:flex;gap:.8rem;flex-wrap:wrap;align-items:end;margin:1.5rem 0}
+  .idrow label{display:grid;gap:.3em;font-size:.9rem;color:var(--dim);font-weight:600}
+  .idrow input{font:inherit;padding:.5em .7em;border:1px solid var(--line);border-radius:8px;
+               background:var(--card);color:var(--ink);min-width:14rem}
+  section.q{background:var(--card);border:1px solid var(--line);border-radius:14px;
+            padding:1.4rem 1.5rem;margin:1.5rem 0}
+  .scale{display:flex;gap:.25rem;flex-wrap:wrap}
+  .scale input{position:absolute;opacity:0;width:0;height:0}
+  .scale label{min-width:2.1rem;height:2.1rem;padding:0 .5rem;display:grid;place-items:center;cursor:pointer;
+               border:1px solid var(--line);border-radius:7px;font-size:.85rem;
+               font-weight:700;color:var(--dim);user-select:none}
+  .scale input:checked + label{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme:dark){.scale input:checked + label{color:#12161d}}
+  .scale label:hover{border-color:var(--accent)}
+  .about{display:grid;gap:.9rem}
+  .about label,.fld{display:grid;gap:.3em;font-size:.95rem;font-weight:600}
+  .about label small,.fld small{font-weight:400;color:var(--dim)}
+  textarea,input[type=text]{font:inherit;padding:.5em .7em;border:1px solid var(--line);
+      border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-height:2.6em;resize:vertical}
+  textarea{min-height:4.2em}
+  .quote{background:var(--bg);border:1px solid var(--line);border-inline-start:4px solid var(--now);border-radius:8px;padding:.6em .9em;color:var(--ink);font-weight:400;white-space:pre-wrap}
+  .quote.empty{color:var(--dim);font-style:italic}
+
+  .wrow{padding:.9em 0;border-bottom:1px solid var(--line)}
+  .wrow:last-child{border-bottom:0}
+  .wrow .t{font-weight:700}
+  .wrow .was{font-size:.88rem;color:var(--dim);margin-top:.15em}
+  .wrow .was b.n{color:var(--now)}.wrow .was b.w{color:var(--want)}
+  .wrow .scale{margin-top:.45em}
+  .wrow .scale label{min-width:1.85rem;height:1.85rem;font-size:.78rem;padding:0}
+  .wrow .scale input:checked + label{background:var(--pos);border-color:var(--pos)}
+  .wrow .scale.ai input:checked + label{background:var(--ai);border-color:var(--ai)}
+  .wrow .k{font-size:.85rem;font-weight:700;margin-top:.5em}
+  .wrow .was b.a{color:var(--ai)}
+  .aibar{display:grid;grid-template-columns:6rem 1fr 4.5rem;gap:.6rem;align-items:center;margin:.35em 0;font-size:.9rem}
+  .aibar .tr{position:relative;height:.7rem;background:var(--line);border-radius:99px}
+  .aibar .tr i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:99px}
+  .wheelbox{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1.2rem;align-items:center}
+  @media(max-width:720px){.wheelbox{grid-template-columns:1fr}}
+  svg.radar{width:100%;height:auto;display:block;direction:ltr}
+  svg.radar text{font-family:var(--font)}
+  .key{display:flex;gap:1rem;flex-wrap:wrap;font-size:.9rem;font-weight:700;margin:.3em 0}
+  .key span:before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-inline-end:.35em;vertical-align:-.05em;background:currentColor}
+  .steps{display:grid;gap:.8rem;margin-top:1rem}
+  .principle{padding:.9em 0;border-bottom:1px solid var(--line);display:grid;gap:.5em}
+  .principle:last-child{border-bottom:0}
+
+  .result{background:var(--card);border:2px solid var(--accent);border-radius:14px;
+          padding:1.4rem 1.5rem;margin:2rem 0;display:none}
+  .result.on{display:block}
+  .result p{color:var(--ink)}
+  .actions{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.4rem}
+  button{font:inherit;font-weight:700;padding:.7em 1.3em;border-radius:10px;cursor:pointer;
+         border:1px solid var(--accent);background:var(--accent);color:#fff}
+  @media (prefers-color-scheme:dark){button{color:#12161d}}
+  button.ghost{background:transparent;color:var(--accent)}
+  pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:1rem;
+      overflow:auto;font-size:.82rem;direction:ltr;text-align:left;margin-top:1rem;max-height:20rem}
+  .miss{color:var(--warn);font-weight:700;margin-top:.8em;display:none}
+  .miss.on{display:block}
+  .ok{color:var(--accent2);font-weight:700;margin-top:.4em}
+  @media print{
+    body{background:#fff;color:#000}
+    .actions{display:none}
+    section.q{page-break-inside:avoid;border-color:#999}
+  }
+</style>
+</head>
+<body>
+
+<h1>מה אני לוקח איתי</h1>
+<p class="sub">סדנת סגל, הפקולטה לטכנולוגיה · שאלון סיום · כ‑15 דקות</p>
+
+<div class="banner">
+  <p>בבוקר ציירת שני גלגלים: איפה כל תחום היום, ואיפה היית רוצה שיהיה. עכשיו, אחרי שבנית משהו בעצמך, נבדוק מה לדעתך <strong>באמת אפשרי</strong>.</p>
+  <p style="margin-top:.6em">כמו בבוקר, התשובות נשמרות רק אצלך. החלק האחרון, המשוב למרצה, נשלח רק אם תרצה/י.</p>
+</div>
+
+<div class="idrow">
+  <label>שם<input id="name" placeholder="השם שלך"></label>
+  <label>תאריך<input id="date" type="date"></label>
+  <label>התשובות מהבוקר <button type="button" class="ghost" id="loadBtn" style="padding:.5em 1em">טען scores.json</button>
+    <input type="file" id="loadFile" accept=".json,application/json" style="display:none"></label>
+</div>
+<p id="loadmsg" class="ok"></p>
+
+<section class="q">
+  <h2>1 · מה תכננת בבוקר</h2>
+  <div class="about">
+    <div class="fld">מה תכננת לבנות? <small>(ככה כתבת בבוקר)</small><div class="quote" id="m_idea"></div></div>
+    <div class="fld">זה מה שבנית בסוף?<div class="scale" id="got"></div></div>
+    <label>מה השתנה בדרך, ולמה?<textarea id="got_why"></textarea></label>
+  </div>
+</section>
+
+<section class="q">
+  <h2>2 · מה בנית</h2>
+  <div class="about">
+    <label>מה בנית לבד, בשלב 3? <small>(משפט או שניים)</small><textarea id="built"></textarea></label>
+    <label>בשביל מי? <small>(הסטודנטים בקורס X, המחקר שלי, המחלקה)</small><input type="text" id="for_whom"></label>
+    <label>איפה זה נמצא? <small>(קישור, או שם התיקייה)</small><input type="text" id="where" dir="auto"></label>
+    <label>ומה בניתם יחד בקבוצה, בשלב 5?<textarea id="built_group"></textarea></label>
+    <div class="fld"><span>החוזקה שבחרת להביא בבוקר: <b id="m_role" style="color:var(--ink)">—</b>. ומה עשית בפועל בקבוצה?</span><div class="scale" id="role_actual"></div></div>
+  </div>
+</section>
+
+<section class="q" id="s-wheel">
+  <h2>3 · גלגל החשיבה: מה אפשרי עכשיו</h2>
+  <p>לכל תחום, <strong>לפי מה שראית היום</strong>: אם העותק שלך, הכלי, יעשה את השגרה, <strong>בכמה מהזמן תוכל/י לחשוב</strong>? <strong>0% = שגרה בלבד · 100% = חשיבה כל הזמן</strong>.<br>אפשר לענות יותר ממה שרצית בבוקר, פחות או אותו דבר. התשובה הכנה היא הנכונה.</p>
+  <div class="fld" style="margin-top:.6em">מה רצית בבוקר להאציל לעותק שלך<div class="quote" id="m_clone"></div></div>
+  <label class="fld" style="margin-top:.6em">ואחרי היום: מה הכלי שלך כבר יכול לקחת ממך? <small>(למשל: בוט קורס שעונה לסטודנטים ומסכם לך מה לא הובן, כדי שתגיע/י לשיעור מוכן/ה)</small><textarea id="clone_after"></textarea></label>
+  <div class="key" style="margin-top:.6em"><span style="color:var(--now)">היום</span><span style="color:var(--want)">מה רציתי בבוקר</span><span style="color:var(--pos)">מה אפשרי עכשיו</span></div>
+  <div class="wheelbox" style="margin-top:.4em">
+    <div id="wheel-items"></div>
+    <div><svg class="radar" id="radarLive" viewBox="-110 -10 780 580" role="img" aria-label="גלגל החשיבה: היום, רצוי בבוקר, אפשרי עכשיו"></svg></div>
+  </div>
+  <h3>הצעד הראשון</h3>
+  <p>שלושת התחומים שבהם הפער בין היום לבין מה שאפשרי הוא הגדול ביותר. לכל אחד: מה הדבר הראשון שתעשה/י, ובאיזה כלי?</p>
+  <div class="steps" id="steps"><p>יופיע אחרי שתענה/י על הגלגל.</p></div>
+</section>
+
+<section class="q">
+  <h2>4 · שלושת העקרונות מההרצאה</h2>
+  <p>כמה כל עיקרון נשאר איתך? <strong>1 = כלום · 5 = כבר משתמש/ת בזה</strong></p>
+  <div id="principles"></div>
+</section>
+
+<section class="q">
+  <h2>5 · מה אני לוקח איתי הלאה</h2>
+  <div class="about">
+    <label>מה הדבר הראשון שתעשה/י מחר בבוקר?<textarea id="tomorrow"></textarea></label>
+    <label>מה למדת היום על עצמך, או על איך שאת/ה עובד/ת?<textarea id="learned"></textarea></label>
+  </div>
+</section>
+
+<section class="q">
+  <h2>6 · למרצה (רשות)</h2>
+  <p>רק החלק הזה נשלח לעמיר, ורק אם תלחץ/י "העתק משוב" ותשלח/י אותו.</p>
+  <div class="about" style="margin-top:.6em">
+    <label>מה לשמור בדיוק כמו שהיה?<textarea id="fb_keep"></textarea></label>
+    <label>מה לשנות?<textarea id="fb_change"></textarea></label>
+    <div class="fld">הסדנה עמדה במה שהבטיחה? <small>(1 = בכלל לא · 5 = לגמרי)</small><div class="scale" id="fb_rate"></div></div>
+  </div>
+  <div class="actions"><button class="ghost" id="cpfb" type="button">העתק משוב למרצה</button></div>
+  <p class="miss" id="fbmsg"></p>
+</section>
+
+<div class="actions">
+  <button id="calc">הצג את התמונה המלאה</button>
+  <button class="ghost" id="fillDemo" style="display:none">מילוי לדוגמה (למרצה)</button>
+</div>
+<p class="miss" id="miss"></p>
+
+<div class="result" id="result">
+  <h2>גלגל החשיבה שלי</h2>
+  <div class="wheelbox">
+    <svg class="radar" id="radarRes" viewBox="-110 -10 780 580" role="img" aria-label="שלושת הגלגלים שלי"></svg>
+    <div>
+      <div class="key"><span style="color:var(--now)">היום</span><span style="color:var(--want)">רציתי בבוקר</span><span style="color:var(--pos)">אפשרי עכשיו</span></div>
+      <p id="summary" style="margin-top:.6em"></p>
+    </div>
+  </div>
+  <h3>הצעדים הראשונים שלי</h3>
+  <div id="stepsOut"></div>
+  <h3>הקובץ שלך</h3>
+  <p>נשמר בדפדפן במחשב הזה. ליתר ביטחון, הורד/י גם את <code>closing.json</code> לאותה תיקייה של <code>scores.json</code>.</p>
+  <div class="actions">
+    <button id="dl">הורד closing.json</button>
+    <button class="ghost" id="pr">הדפס / שמור PDF</button>
+  </div>
+  <pre id="json"></pre>
+</div>
+
+<script>
+const STORE_M='retreat-faculty-scores', STORE_C='retreat-faculty-closing';
+const WHEEL = [
+  ["הכנת הקורס והמבחנים","הכנה"],
+  ["הוראה וליווי סטודנטים","הוראה"],
+  ["בדיקה וערעורים","בדיקה"],
+  ["מחקר","מחקר"],
+  ["מנהלה","מנהלה"]
+];
+const PCT=Array.from({length:11},(_,i)=>String(i*10));
+const SHORT=WHEEL.map(w=>w[1]);
+const PRINCIPLES=[
+  ["musk","האלגוריתם של מאסק","לשאול אם הדרישה נחוצה, למחוק, לפשט, ורק אז להאיץ ולעשות אוטומציה.","מה מחקת היום מהרעיון שלך?"],
+  ["small","צעדים קטנים","סבבים מהירים של תכנון, ביצוע, בדיקה והסקת מסקנות.","כמה סבבים עשית בשלב 3, ומה למדת מהם?"],
+  ["together","בלי פגישות, עובדים יחד","קבוצה קטנה שבונה יחד בזמן אמת, במקום לתאם ולחכות.","מה עבד בעבודה המשותפת, ומה היה קשה?"]
+];
+const ROLE_NAMES=["להתחיל","לחבר","לבדוק","לסדר","כמה דברים"];
+const ROLE_LABEL={"מתניע":"להתחיל","משלב":"לחבר","מודד":"לבדוק","מסדר":"לסדר"};
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function radar(svg, labels, series){
+  const c=280, R=200, N=labels.length, top=100;
+  const ang=i=>-Math.PI/2 + i*2*Math.PI/N;   // clockwise: the year in order
+  const pt=(i,v)=>[c+Math.cos(ang(i))*R*v/top, c+Math.sin(ang(i))*R*v/top];
+  let s='';
+  for(let r=20;r<=100;r+=20){
+    s+=`<polygon points="${labels.map((_,i)=>pt(i,r).join(',')).join(' ')}" fill="none" stroke="var(--line)" stroke-width="${r===10?2:1}"/>`;
+    const p=pt(0,r); s+=`<text x="${p[0]+6}" y="${p[1]+4}" font-size="13" fill="var(--dim)">${r}%</text>`;
+  }
+  labels.forEach((l,i)=>{
+    const e=pt(i,top); s+=`<line x1="${c}" y1="${c}" x2="${e[0]}" y2="${e[1]}" stroke="var(--line)"/>`;
+    const q=pt(i,top*1.13), cs=Math.cos(ang(i));
+    const anchor=Math.abs(cs)<.25?'middle':(cs>0?'start':'end');
+    s+=`<text x="${q[0]}" y="${q[1]+6}" text-anchor="${anchor}" font-size="20" font-weight="700" fill="var(--ink)">${l}</text>`;
+  });
+  series.forEach(se=>{
+    const v=se.vals; if(v.every(x=>x==null)) return;
+    const pts=v.map((x,i)=>pt(i,x==null?0:x).join(',')).join(' ');
+    s+=`<polygon points="${pts}" fill="${se.color}" fill-opacity="${se.fill??.15}" stroke="${se.color}" stroke-width="3.5" stroke-linejoin="round" ${se.dash?'stroke-dasharray="9 7"':''}/>`;
+    v.forEach((x,i)=>{ if(x!=null){const p=pt(i,x); s+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${se.color}"/>`;} });
+  });
+  svg.innerHTML=s;
+}
+
+function scaleHTML(name, opts){
+  return opts.map((o,i)=>`<input type="radio" id="${name}_${i}" name="${name}" value="${esc(o)}"><label for="${name}_${i}">${esc(o)}</label>`).join('');
+}
+const nums=n=>Array.from({length:n},(_,i)=>String(i+1));
+const val=n=>{const el=document.querySelector(`input[name="${n}"]:checked`);return el?el.value:null;};
+const numVal=n=>{const v=val(n);return v==null?null:+v;};
+
+document.getElementById('got').innerHTML=scaleHTML('got',['כן','חלקית','בניתי משהו אחר']);
+document.getElementById('role_actual').innerHTML=scaleHTML('role_actual',ROLE_NAMES);
+document.getElementById('fb_rate').innerHTML=scaleHTML('fb_rate',nums(5));
+document.getElementById('principles').innerHTML=PRINCIPLES.map(([k,t,d,q])=>
+  `<div class="principle"><div><b>${t}</b><div style="color:var(--dim);font-size:.9rem">${d}</div></div>
+   <div class="scale">${scaleHTML('pr_'+k,nums(5))}</div>
+   <label class="fld">${q}<textarea id="prt_${k}" style="min-height:2.8em"></textarea></label></div>`).join('');
+document.getElementById('date').value=new Date().toISOString().slice(0,10);
+
+let M=null;   // the morning file
+const stepText={};
+
+function renderWheelItems(){
+  document.getElementById('wheel-items').innerHTML=WHEEL.map(([t],n)=>{
+    const a=M?.wheel_now?.[t], b=M?.wheel_want?.[t];
+    const was = M ? `חושב/ת היום: <b class="n">${a??'—'}%</b> · רציתי בבוקר: <b class="w">${b??'—'}%</b>` : 'לא נטענו תשובות מהבוקר';
+    return `<div class="wrow"><div class="t">${t}</div><div class="was">${was}</div><div class="k" style="color:var(--pos)">בכמה מהזמן אפשר לחשוב, עם העותק %</div><div class="scale">${scaleHTML('pos'+n,PCT)}</div></div>`;
+  }).join('');
+}
+
+function series(){
+  return [
+    {vals:WHEEL.map(([t])=>M?.wheel_now?.[t]??null), color:'var(--now)', fill:.16},
+    {vals:WHEEL.map(([t])=>M?.wheel_want?.[t]??null), color:'var(--want)', fill:0, dash:true},
+    {vals:WHEEL.map((_,n)=>numVal('pos'+n)), color:'var(--pos)', fill:.12}
+  ];
+}
+
+function topGaps(){
+  return WHEEL.map(([t],n)=>({t,n,now:M?.wheel_now?.[t]??0,pos:numVal('pos'+n)}))
+    .filter(x=>x.pos!=null && x.pos>x.now)
+    .sort((a,b)=>(b.pos-b.now)-(a.pos-a.now)).slice(0,3);
+}
+
+function renderSteps(){
+  document.querySelectorAll('#steps input').forEach(el=>stepText[el.dataset.t]=el.value);
+  const g=topGaps();
+  document.getElementById('steps').innerHTML = g.length ? g.map(x=>
+    `<label class="fld">${x.t} <small>(${x.now} ← ${x.pos})</small><input type="text" data-t="${esc(x.t)}" value="${esc(stepText[x.t]||'')}" placeholder="הצעד הראשון, קטן מספיק כדי לעשות אותו השבוע"></label>`).join('')
+    : '<p>יופיע אחרי שתענה/י על הגלגל.</p>';
+}
+
+function live(){ radar(document.getElementById('radarLive'),SHORT,series()); renderSteps(); }
+document.getElementById('s-wheel').addEventListener('change',e=>{ if(e.target.type==='radio') live(); });
+
+function applyMorning(d,src){
+  M=d;
+  if(d.name && d.name!=='ללא שם' && !document.getElementById('name').value) document.getElementById('name').value=d.name;
+  const q=(id,txt)=>{const el=document.getElementById(id);el.textContent=txt||'(לא נענה בבוקר)';el.classList.toggle('empty',!txt);};
+  q('m_idea',d.about?.idea); q('m_clone',d.wheel_clone);
+  document.getElementById('m_role').textContent=ROLE_LABEL[d.role_primary]||'—';
+  document.getElementById('loadmsg').textContent=`נטענו התשובות מהבוקר (${src}).`;
+  renderWheelItems(); live();
+}
+
+// auto-load from this browser, if the morning questionnaire was filled on this computer
+(function(){
+  let d=null; try{ d=JSON.parse(localStorage.getItem(STORE_M)||'null'); }catch(e){}
+  if(d && d.wheel_now) applyMorning(d,'מהמחשב הזה');
+  else { renderWheelItems(); live();
+    const q=id=>{const el=document.getElementById(id);el.textContent='טען/י את scores.json מהבוקר כדי לראות כאן מה ענית.';el.classList.add('empty');};
+    q('m_idea'); q('m_clone'); }
+})();
+
+document.getElementById('loadBtn').onclick=()=>document.getElementById('loadFile').click();
+document.getElementById('loadFile').addEventListener('change',async ev=>{
+  const f=ev.target.files[0]; if(!f) return;
+  const keep={}; WHEEL.forEach((_,n)=>keep[n]=numVal('pos'+n));
+  try{
+    const d=JSON.parse(await f.text());
+    if(!d.wheel_now) throw 0;
+    applyMorning(d,'מהקובץ');
+    WHEEL.forEach((_,n)=>{ if(keep[n]!=null) document.getElementById(`pos${n}_${keep[n]/10}`).checked=true; });
+    live();
+  }catch(e){ const m=document.getElementById('loadmsg'); m.textContent='זה לא קובץ scores.json משאלון הבוקר של סדנת הסגל.'; }
+  ev.target.value='';
+});
+
+function collect(){
+  const missing=[];
+  const possible={};
+  WHEEL.forEach(([t],n)=>{const v=numVal('pos'+n); if(v==null) missing.push('גלגל החשיבה: '+t); else possible[t]=v;});
+  if(missing.length) return {missing};
+  renderSteps();
+  const steps={}; document.querySelectorAll('#steps input').forEach(el=>steps[el.dataset.t]=el.value.trim());
+  const principles={};
+  PRINCIPLES.forEach(([k,t])=>principles[t]={score:numVal('pr_'+k),note:document.getElementById('prt_'+k).value.trim()});
+  const T=id=>document.getElementById(id).value.trim();
+  const avg=o=>o?Math.round(Object.values(o).reduce((a,b)=>a+b,0)/WHEEL.length):null;
+  return {data:{
+    kind:'faculty-closing', version:2,
+    name:T('name')||'ללא שם', date:T('date'),
+    got:val('got'), got_why:T('got_why'),
+    built:T('built'), for_whom:T('for_whom'), where:T('where'), built_group:T('built_group'),
+    role_morning:M?.role_primary||null, role_actual:val('role_actual'),
+    wheel_now:M?.wheel_now||null, wheel_want_morning:M?.wheel_want||null, wheel_possible:possible,
+    wheel_now_avg:avg(M?.wheel_now), wheel_want_avg:avg(M?.wheel_want), wheel_possible_avg:avg(possible),
+    clone_morning:M?.wheel_clone||null, clone_after:T('clone_after'), use_morning:M?.wheel_use||null,
+    first_steps:steps, principles,
+    tomorrow:T('tomorrow'), learned:T('learned'),
+    feedback:{keep:T('fb_keep'),change:T('fb_change'),rating:numVal('fb_rate')}
+  }};
+}
+
+let current=null;
+document.getElementById('calc').onclick=()=>{
+  const res=collect(), miss=document.getElementById('miss');
+  if(res.missing){ miss.textContent='חסרות תשובות בגלגל ('+res.missing.length+'). הראשונה: '+res.missing[0]; miss.classList.add('on'); return; }
+  miss.classList.remove('on');
+  const d=res.data; current=d;
+  try{ localStorage.setItem(STORE_C,JSON.stringify(d)); }catch(e){}
+  radar(document.getElementById('radarRes'),SHORT,series());
+  let s='';
+  if(M){
+    const short=t=>SHORT[WHEEL.findIndex(w=>w[0]===t)]||t;
+    const grew=WHEEL.map(([t])=>t).filter(t=>d.wheel_possible[t]>M.wheel_want[t]);
+    const shrank=WHEEL.map(([t])=>t).filter(t=>d.wheel_possible[t]<M.wheel_want[t]);
+    s+=`חושב/ת היום: <strong>${d.wheel_now_avg}%</strong> מהזמן · רציתי בבוקר: <strong>${d.wheel_want_avg}%</strong> · אפשרי עכשיו: <strong style="color:var(--pos)">${d.wheel_possible_avg}%</strong>.<br><br>`;
+    if(grew.length) s+=`הגלגל גדל מעבר למה שדמיינת בבוקר ב: <strong>${esc(grew.map(short).join(', '))}</strong>.<br>`;
+    if(shrank.length) s+=`ובתחומים האלה היום הוריד ציפיות: <strong>${esc(shrank.map(short).join(', '))}</strong>. גם זה מידע חשוב.<br>`;
+    if(!grew.length && !shrank.length) s+='מה שאפשרי עכשיו זהה למה שרצית בבוקר.';
+  } else s='בלי הקובץ מהבוקר אפשר לראות רק את הגלגל של עכשיו.';
+  document.getElementById('summary').innerHTML=s;
+  const st=Object.entries(d.first_steps);
+  document.getElementById('stepsOut').innerHTML = st.length
+    ? '<ul style="padding-inline-start:1.2em">'+st.map(([t,x])=>`<li><b>${esc(t)}:</b> ${esc(x)||'<span style="color:var(--dim)">(עוד לא נכתב)</span>'}</li>`).join('')+'</ul>'
+    : '<p>אין תחום שבו האפשרי גבוה מהיום.</p>';
+  document.getElementById('json').textContent=JSON.stringify(d,null,2);
+  document.getElementById('result').classList.add('on');
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+};
+
+document.getElementById('dl').onclick=()=>{
+  if(!current) return;
+  const b=new Blob([JSON.stringify(current,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='closing.json'; a.click(); URL.revokeObjectURL(a.href);
+};
+document.getElementById('pr').onclick=()=>print();
+document.getElementById('cpfb').onclick=async()=>{
+  const T=id=>document.getElementById(id).value.trim();
+  const txt=`משוב על סדנת הסגל\nמה לשמור: ${T('fb_keep')}\nמה לשנות: ${T('fb_change')}\nעמדה במה שהבטיחה (1–5): ${numVal('fb_rate')??'—'}`;
+  const m=document.getElementById('fbmsg');
+  try{ await navigator.clipboard.writeText(txt); m.textContent='הועתק. אפשר להדביק בוואטסאפ או במייל לעמיר.'; m.style.color='var(--accent2)'; }
+  catch(e){ m.textContent='ההעתקה נחסמה. אפשר להעתיק את הטקסט ידנית מהשדות.'; }
+  m.classList.add('on');
+};
+
+document.getElementById('fillDemo').onclick=()=>{
+  if(!M){ const now={},want={}; WHEEL.forEach(([t])=>{now[t]=10*(1+Math.floor(Math.random()*5));want[t]=Math.min(100,now[t]+10*(2+Math.floor(Math.random()*3)));});
+    applyMorning({name:'דוגמה',about:{want:'(דוגמה) לבנות כלי שבודק תרגילים בקורס',idea:'(דוגמה) משוב אוטומטי על תרגילי בית'},role_primary:'מתניע',wheel_now:now,wheel_want:want,wheel_clone:'(דוגמה) בדיקת תרגילים, ערעורים, מיילים לסטודנטים'},'דוגמה'); }
+  WHEEL.forEach(([t],n)=>{ const v=Math.min(100,(M.wheel_want[t]??50)+10*Math.floor(Math.random()*3)); document.getElementById(`pos${n}_${v/10}`).checked=true; });
+  if(!document.getElementById('clone_after').value) document.getElementById('clone_after').value='(דוגמה) בוט קורס שעונה לסטודנטים ומסכם לי כל שבוע באילו נושאים התקשו';
+  ['got','role_actual','fb_rate',...PRINCIPLES.map(p=>'pr_'+p[0])].forEach(n=>{const o=document.querySelectorAll(`input[name="${n}"]`);o[Math.floor(Math.random()*o.length)].checked=true;});
+  if(!document.getElementById('name').value) document.getElementById('name').value='דוגמה';
+  live();
+};
+</script>
+</body>
+</html>
