@@ -218,7 +218,7 @@
     <div class="fld">הסדנה עמדה במה שהבטיחה? <small>(1 = בכלל לא · 5 = לגמרי)</small><div class="scale" id="fb_rate"></div></div>
     <label>מה הדבר הכי טוב שקיבלת מהסדנה?<textarea id="fb_keep"></textarea></label>
     <label>במשפט אחד: מה היית מספר/ת למי ששוקל/ת להגיע לסדנה?<textarea id="fb_quote" placeholder='למשל: "הגעתי בלי לדעת כלום, ויצאתי עם כלי שאשתמש בו כבר השבוע."'></textarea></label>
-    <div class="fld">אפשר לשתף ברבים את שתי התשובות האלה, למשל בפרסום של סדנאות נוספות?<div class="scale" id="fb_ok"></div></div>
+    <div class="fld">האם אפשר לשתף את מה שכתבת עם אחרים?<div class="scale" id="fb_ok"></div></div>
     <label id="fb_who_row" hidden>השם והמחלקה, כמו שיופיעו ליד הדברים שלך<input type="text" id="fb_who"></label>
     <label>מה כדאי לשנות? <small>(מגיע רק לעמיר, לא יפורסם)</small><textarea id="fb_change"></textarea></label>
   </div>
@@ -489,7 +489,7 @@ document.getElementById('sendfb').onclick=async()=>{
   const say=(t,good)=>{m.textContent=t;m.style.color=good?'var(--accent2)':'';m.classList.add('on');};
   const quote=T('fb_quote'), ok=val('fb_ok'), rate=val('fb_rate');
   if(!quote&&!rate&&!T('fb_keep')&&!T('fb_change')) return say('עוד לא כתבת כלום. גם ציון אחד עוזר.');
-  if((quote||T('fb_keep'))&&!ok) return say('רק עוד בחירה אחת: אפשר לשתף ברבים את מה שכתבת?');
+  if((quote||T('fb_keep'))&&!ok) return say('רק עוד בחירה אחת: האם אפשר לשתף את מה שכתבת עם אחרים?');
   if(ok===FB_OK[0]&&!T('fb_who')) return say('חסר השם שיופיע ליד הדברים שלך. אפשר גם לבחור "כן, בלי שם".');
   const p=new URLSearchParams({'entry.1454044819':T('fb_keep'),'entry.239703840':T('fb_change'),'entry.1589271973':quote,'entry.104354266':rate||''});
   if(ok) p.set('entry.664210544',ok);
