@@ -158,8 +158,8 @@
 
 <section class="q" id="s-wheel">
   <h2>3 · גלגל החשיבה: מה אפשרי עכשיו</h2>
-  <p>לכל תחום, <strong>לפי מה שראית היום</strong>: אם העותק שלך, הכלי, יעשה את השגרה, <strong>בכמה מהזמן תוכל/י לחשוב</strong>? <strong>0% = שגרה בלבד · 100% = חשיבה כל הזמן</strong>.<br>אפשר לענות יותר ממה שרצית בבוקר, פחות או אותו דבר. התשובה הכנה היא הנכונה.</p>
-  <div class="fld" style="margin-top:.6em">מה רצית בבוקר להאציל לעותק שלך<div class="quote" id="m_clone"></div></div>
+  <p>לכל תחום, <strong>לפי מה שראית היום</strong>: אם הכלי יעשה את השגרה, <strong>בכמה מהזמן תוכל/י לחשוב</strong>? <strong>0% = שגרה בלבד · 100% = חשיבה כל הזמן</strong>.<br>אפשר לענות יותר ממה שרצית בבוקר, פחות או אותו דבר. התשובה הכנה היא הנכונה.</p>
+  <div class="fld" style="margin-top:.6em">המשימה שכתבת בבוקר שלוקחת לך הכי הרבה זמן<div class="quote" id="m_clone"></div></div>
   <label class="fld" style="margin-top:.6em">ואחרי היום: מה הכלי שלך כבר יכול לקחת ממך? <small>(למשל: בוט קורס שעונה לסטודנטים ומסכם לך מה לא הובן, כדי שתגיע/י לשיעור מוכן/ה)</small><textarea id="clone_after"></textarea></label>
   <div class="key" style="margin-top:.6em"><span style="color:var(--now)">היום</span><span style="color:var(--want)">מה רציתי בבוקר</span><span style="color:var(--pos)">מה אפשרי עכשיו</span></div>
   <div class="wheelbox" style="margin-top:.4em">
@@ -326,7 +326,7 @@ function renderWheelItems(){
   document.getElementById('wheel-items').innerHTML=WHEEL.map(([t],n)=>{
     const a=M?.wheel_now?.[t], b=M?.wheel_want?.[t];
     const was = M ? `חושב/ת היום: <b class="n">${a??'—'}%</b> · רציתי בבוקר: <b class="w">${b??'—'}%</b>` : 'לא נטענו תשובות מהבוקר';
-    return `<div class="wrow"><div class="t">${t}</div><div class="was">${was}</div><div class="k" style="color:var(--pos)">בכמה מהזמן אפשר לחשוב, עם העותק %</div><div class="scale">${scaleHTML('pos'+n,PCT)}</div></div>`;
+    return `<div class="wrow"><div class="t">${t}</div><div class="was">${was}</div><div class="k" style="color:var(--pos)">בכמה מהזמן אפשר לחשוב, עם הכלי %</div><div class="scale">${scaleHTML('pos'+n,PCT)}</div></div>`;
   }).join('');
 }
 

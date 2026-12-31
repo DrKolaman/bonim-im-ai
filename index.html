@@ -159,7 +159,7 @@
 <section class="q">
   <h2>3 · מה בונים היום <span class="time">· 2 דקות</span></h2>
   <div class="about">
-    <label>אם היית יכול/ה להכפיל את עצמך, איזו עבודה מהתחום הזה היית מעביר/ה לעותק שלך?<textarea id="clone"></textarea></label>
+    <label>איזו משימה שחוזרת על עצמה לוקחת לך הכי הרבה זמן?<textarea id="clone"></textarea></label>
     <label>אז מה תבנה/י היום? <small>(במשפט אחד: מה זה עושה, ולמי זה עוזר)</small><textarea id="idea"></textarea></label>
   </div>
 </section>
@@ -167,6 +167,7 @@
 <section class="q" id="s-str">
   <h2>4 · החוזקות שלי בצוות <span class="time">· 5 דקות</span></h2>
   <p>36 משפטים קצרים. עד כמה כל אחד מתאר אותך <strong>בפועל</strong>, ולא איך היית רוצה להיות? <strong>1 = בכלל לא · 5 = מאוד.</strong> כדאי להשתמש בכל הסולם: אם כמעט הכול 4 או 5, קשה לראות מה באמת בולט.</p>
+  <p class="time">השאלון מבוסס על שאלות מהמאגר הציבורי <a href="https://ipip.ori.org/newVIAKey.htm" target="_blank" rel="noopener" style="color:var(--accent)">IPIP-VIA</a>, בעיבוד ובתרגום שלנו. הוא לא שאלון מתוקף, אלא נקודת פתיחה לשיחה בקבוצה.</p>
   <p class="time" id="count" aria-live="polite" style="margin-top:.6em"></p>
   <div id="str-items"></div>
   <div class="gap" id="str-res" aria-live="polite"></div>
@@ -335,7 +336,7 @@ function send(){
   const {flow_open,...data}=collect(), lab=k=>ROLES.find(r=>r[0]===k)?.[1]||'';   // part 1 never leaves the device
   const pcts=o=>WHEEL.map(w=>w[1]+' '+o[w[0]]+'%').join(', ');
   queue('בוקר',{name:data.name,strength:lab(data.role_primary),build:data.about.idea,data:{...data,who:whoId()},
-    summary:['חושב/ת היום: '+pcts(data.wheel_now),'רוצה: '+pcts(data.wheel_want),data.wheel_clone&&'לעותק שלי: '+data.wheel_clone,
+    summary:['חושב/ת היום: '+pcts(data.wheel_now),'רוצה: '+pcts(data.wheel_want),data.wheel_clone&&'משימה שחוזרת על עצמה: '+data.wheel_clone,
       data.strengths_top.length&&'חוזקות בולטות: '+data.strengths_top.map(lab).join(', '),data.about.role_example&&'דוגמה: '+data.about.role_example].filter(Boolean).join('\n')});
 }
 load();draw();drawStr();
